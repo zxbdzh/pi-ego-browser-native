@@ -68,7 +68,9 @@ export default function egoBrowser(pi: ExtensionAPI) {
         const executable = await findExecutable();
         if (!guide) {
           const probe = await runProcess(executable, ["skill"], { signal: controller.signal, timeoutMs: 15000 });
-          if (probe.status !== "ok" || !probe.stdout.includes("[ego-browser:skill] end of guide")) {
+          // 只校验拿到了 skill 指南本体，不绑定 Ego 的具体收尾文案；
+          // 之前用固定结尾字符串，Ego 改一次文案整个工具就会硬失败。
+          if (probe.status !== "ok" || !probe.stdout.includes("[ego-browser:skill]")) {
             throw new Error(`无法加载完整 Ego 使用指南。${probe.error ?? probe.stderr ?? probe.status}`);
           }
           guide = probe.stdout;
